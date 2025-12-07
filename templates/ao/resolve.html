@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-center mt-4">
+  <div class="card shadow p-4 w-100" style="max-width:750px; border-radius:14px;">
+
+    <!-- Header -->
+    <h3 class="text-danger fw-bold mb-2">
+      Resolve Complaint #{{ complaint.id }} — {{ complaint.title }}
+    </h3>
+
+    <p>
+      <b>Status:</b>
+      {% if complaint.status == "Pending" %}
+          <span class="badge bg-warning text-dark">Pending</span>
+      {% elif complaint.status == "In Progress" %}
+          <span class="badge bg-info text-dark">In Progress</span>
+      {% else %}
+          <span class="badge bg-success">Resolved</span>
+      {% endif %}
+    </p>
+
+    <hr>
+
+    <!-- AO Response -->
+    <h5 class="fw-semibold">AO Response</h5>
+    <div class="alert alert-info border">
+      <b>{{ complaint.response_by }}:</b><br>
+      {{ complaint.response.replace('\n','<br>')|safe }}
+    </div>
+
+    <hr>
+
+    <!-- IF ALREADY RESOLVED -->
+    {% if complaint.status == "Resolved" %}
+      <div class="alert alert-success fw-semibold mt-3">
+        ✔ This complaint is already resolved. No further action can be taken.
+      </div>
+    {% else %}
+
+      <!-- UPLOAD FINAL FILES -->
+      <h4 class="text-primary fw-bold">Upload FINAL Proof (AFTER Images)</h4>
+
+      <form method="POST" enctype="multipart/form-data" class="mt-3">
+
+        <label class="form-label fw-semibold">Upload AFTER Files</label>
+        <input type="file" name="attachments" class="form-control mb-3" multiple
+              onchange="prefixFiles(event,'AFTER_')">
+
+        <button class="btn btn-danger w-100 fw-semibold">
+          ✔ Mark as Resolved
+        </button>
+
+      </form>
+
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+function prefixFiles(e, prefix) {
+    const dt = new DataTransfer();
+    for (let f of e.target.files) {
+        dt.items.add(new File([f], prefix + f.name, { type: f.type }));
+    }
+    e.target.files = dt.files;
+}
+</script>
+
+{% endblock %}

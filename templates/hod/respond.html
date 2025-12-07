@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-center mt-4">
+  <div class="card shadow p-4 w-100" style="max-width:750px;">
+
+    <h3 class="text-primary mb-3">
+      HOD — Respond to Complaint #{{ complaint.id }}
+    </h3>
+
+    <p><b>Category:</b> {{ complaint.category.replace('_',' ')|title }}</p>
+    <p><b>Status:</b> {{ complaint.status }}</p>
+    <hr>
+
+    <!-- ================= DESCRIPTION ================= -->
+    <h5 class="fw-bold">Description</h5>
+    <p class="alert alert-light border" style="white-space: pre-line;">
+        {{ complaint.description }}
+    </p>
+
+    <!-- ================= STUDENT ATTACHMENTS ================= -->
+    <h5 class="fw-bold mt-4">Student Attachments</h5>
+    {% if complaint.attachment %}
+        <ul class="list-group mb-3">
+            {% for f in complaint.attachment.split(',') %}
+            <li class="list-group-item d-flex justify-content-between">
+                {{ f }}
+                <a href="{{ url_for('student.view_file', filename=f) }}" target="_blank"
+                   class="btn btn-sm btn-outline-primary">
+                   View
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted">No attachments uploaded by student.</p>
+    {% endif %}
+
+    <hr>
+
+    <!-- ================= RESPONSE FORM ================= -->
+    {% if complaint.response %}
+        <div class="alert alert-warning text-center fw-semibold">
+            You have already submitted a response.<br>
+            Please proceed to <a href="{{ url_for('hod.resolve_complaint', complaint_id=complaint.id) }}">Resolve Step</a>.
+        </div>
+    {% else %}
+
+        <h4 class="text-success fw-bold">Submit Your Response</h4>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <!-- RESPONSE TEXT -->
+            <label class="fw-semibold mb-1">Your Response</label>
+            <textarea name="response" rows="4"
+                      class="form-control mb-3"
+                      placeholder="Type your official response here..."
+                      required></textarea>
+
+            <!-- BEFORE FILES -->
+            <label class="fw-semibold">Upload BEFORE Files</label>
+            <input type="file"
+                   name="attachments"
+                   class="form-control mb-3"
+                   multiple
+                   onchange="prefixFiles(event,'BEFORE_')">
+
+            <!-- AFTER FILES -->
+            <label class="fw-semibold">Upload AFTER Files</label>
+            <input type="file"
+                   name="attachments"
+                   class="form-control mb-4"
+                   multiple
+                   onchange="prefixFiles(event,'AFTER_')">
+
+            <button class="btn btn-success w-100 fw-semibold">Submit Response</button>
+        </form>
+
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+function prefixFiles(e, prefix) {
+    const dt = new DataTransfer();
+    for (let f of e.target.files) {
+        dt.items.add(new File([f], prefix + f.name, { type: f.type }));
+    }
+    e.target.files = dt.files;
+}
+</script>
+
+{% endblock %}

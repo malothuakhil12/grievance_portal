@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card shadow-sm p-4 mx-auto w-100" style="max-width: 750px;">
+
+    <h3 class="mb-3 text-primary fw-bold">Complaint Details</h3>
+
+    <p class="fw-bold">Title</p>
+    <div class="alert alert-secondary">{{ c.title }}</div>
+
+    <p class="fw-bold">Category</p>
+    <div class="alert alert-secondary">
+        {{ c.category.replace("_", " ") | title }}
+    </div>
+
+    <p class="fw-bold">Status</p>
+    <div class="alert alert-secondary">{{ c.status }}</div>
+
+    <p class="fw-bold">Description</p>
+    <div class="alert alert-light border p-3">{{ c.description }}</div>
+
+    <p class="fw-bold mt-3 mb-1">Attachments</p>
+
+    {% if c.attachment %}
+        {% set files = c.attachment.split(",") %}
+        <ul class="list-group mb-4">
+            {% for f in files %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ f }}
+                <a href="{{ url_for('student.view_file', filename=f) }}"
+                   class="btn btn-sm btn-outline-primary" target="_blank">
+                   View
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="text-muted mb-3">No attachments uploaded.</div>
+    {% endif %}
+
+    <!-- =============================== -->
+    <!-- FIXED BACK BUTTON (ROLE AWARE) -->
+    <!-- =============================== -->
+
+    {% if current_user.role == "student" %}
+        <a href="{{ url_for('student.my_complaints') }}"
+           class="btn btn-secondary w-100">
+           Back to My Complaints
+        </a>
+
+    {% elif current_user.role == "hod" %}
+        <a href="{{ url_for('hod.hod_dashboard') }}"
+           class="btn btn-secondary w-100">
+           Back to Dashboard
+        </a>
+
+    {% elif current_user.role == "warden" %}
+        <a href="{{ url_for('warden.warden_dashboard') }}"
+           class="btn btn-secondary w-100">
+           Back to Dashboard
+        </a>
+
+    {% elif current_user.role == "ao" %}
+        <a href="{{ url_for('ao.ao_dashboard') }}"
+           class="btn btn-secondary w-100">
+           Back to Dashboard
+        </a>
+
+    {% elif current_user.role == "principal" %}
+        <a href="{{ url_for('principal.principal_dashboard') }}"
+           class="btn btn-secondary w-100">
+           Back to Dashboard
+        </a>
+    {% endif %}
+
+</div>
+
+{% endblock %}

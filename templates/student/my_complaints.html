@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="fw-semibold mb-3">My Complaints</h3>
+
+<!-- ================== STUDENT INFO CARD ================== -->
+<div class="card shadow-sm border-0 mb-4 p-3 student-info-card">
+    <div class="row g-3 align-items-center">
+
+        <!-- Profile Icon -->
+        <div class="col-auto">
+            <div class="profile-circle">
+                {{ current_user.name[0].upper() }}
+            </div>
+        </div>
+
+        <!-- Info -->
+        <div class="col">
+            <h5 class="fw-bold mb-1">{{ current_user.name }}</h5>
+            <p class="text-muted small mb-0">
+                <strong>PIN:</strong> {{ current_user.pin }} &nbsp; • &nbsp;
+                <strong>Department:</strong> {{ current_user.department }}
+            </p>
+            <p class="text-muted small mb-0">
+                <strong>Email:</strong> {{ current_user.email }}
+            </p>
+            <p class="text-muted small mb-0">
+                <strong>Joined:</strong> {{ current_user.created_at.strftime('%d %b %Y') }}
+            </p>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ================== STAT CARDS ================== -->
+<div class="row g-3 mb-4">
+
+  <div class="col-md-4">
+    <div class="card stat-card p-3">
+      <h4 class="stat-value">{{ complaints|length }}</h4>
+      <p class="stat-label">Total Complaints</p>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card stat-card p-3">
+      <h4 class="stat-value">
+        {{ complaints|selectattr('status','equalto','Pending')|list|length }}
+      </h4>
+      <p class="stat-label">Pending</p>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card stat-card p-3">
+      <h4 class="stat-value">
+        {{ complaints|selectattr('status','equalto','Resolved')|list|length }}
+      </h4>
+      <p class="stat-label">Resolved</p>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ================== COMPLAINT LIST ================== -->
+<div class="row g-4">
+
+  <div class="col-md-8">
+    <div class="list-group">
+
+      {% for c in complaints %}
+      <div class="list-group-item complaint-item p-3 mb-3 shadow-sm">
+
+        <!-- Title -->
+        <strong class="fs-5">{{ c.title }}</strong><br>
+
+        <!-- Category + Status -->
+        <small class="text-muted">
+          Category: {{ c.category.replace('_',' ')|title }} • Status: {{ c.status }}
+        </small>
+
+        <!-- View Attachments -->
+        {% if c.attachment %}
+        <div class="mt-2">
+          <a href="{{ url_for('student.view_proof', complaint_id=c.id) }}"
+             class="btn btn-sm btn-outline-primary">
+            View Attachment
+          </a>
+        </div>
+        {% endif %}
+
+        <!-- ⭐ NEW: View Full Complaint (responses + timeline) -->
+        <div class="mt-2">
+          <a href="{{ url_for('student.complaint_view', cid=c.id) }}"
+             class="btn btn-sm btn-outline-secondary">
+            View Details
+          </a>
+        </div>
+
+      </div>
+
+      {% else %}
+        <p class="text-muted">No complaints yet.</p>
+      {% endfor %}
+
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="col-md-4">
+    <div class="card p-3 action-card shadow-sm">
+
+      <h5 class="fw-semibold mb-3">Quick Actions</h5>
+
+      <a class="btn btn-primary w-100 mb-2 fw-semibold"
+         href="{{ url_for('student.new_complaint') }}">
+        File New Complaint
+      </a>
+
+      <a class="btn btn-outline-secondary w-100 fw-semibold"
+         href="{{ url_for('student.profile') }}">
+        Edit Profile
+      </a>
+
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ================== PAGE CSS ================== -->
+<style>
+
+.student-info-card {
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+}
+
+.profile-circle {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: #0d6efd;
+    color: white;
+    font-size: 22px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-card {
+    border-radius: 14px;
+    background: linear-gradient(135deg, #e3f0ff, #e9f3ff);
+}
+.stat-value { font-size: 26px; font-weight: 700; color:#0049b7; }
+.stat-label { font-size: 14px; color: #5f6c80; }
+
+.complaint-item {
+    border-radius: 12px;
+    background: white;
+    border: 1px solid #e3e7ef;
+    transition: 0.2s;
+}
+.complaint-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.09) !important;
+}
+
+.action-card {
+    border-radius: 14px;
+    background: #f5f8ff;
+}
+
+</style>
+
+{% endblock %}

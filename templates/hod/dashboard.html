@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- HEADER BAR -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold text-primary">HOD Dashboard — {{ current_user.department }}</h2>
+
+    <!-- PROFILE BUTTON -->
+    <a href="{{ url_for('auth.profile_page') }}" class="btn btn-outline-primary fw-semibold">
+        Profile
+    </a>
+</div>
+
+<hr>
+
+<!-- ================================================= -->
+<!-- PENDING STUDENT APPROVALS -->
+<!-- ================================================= -->
+<h4 class="mt-4 mb-2 fw-semibold">Pending Student Approvals</h4>
+
+<div class="card p-3 shadow-sm mb-4">
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Name</th>
+                    <th>PIN</th>
+                    <th>Email</th>
+                    <th>Approve</th>
+                    <th>Decline</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in pending_students %}
+                <tr>
+                    <td>{{ s.name }}</td>
+                    <td>{{ s.pin }}</td>
+                    <td>{{ s.email }}</td>
+                    <td>
+                        <a class="btn btn-success btn-sm"
+                           href="{{ url_for('hod.approve_student', student_id=s.id) }}">
+                            Approve
+                        </a>
+                    </td>
+                    <td>
+                        <a class="btn btn-danger btn-sm"
+                           href="{{ url_for('hod.decline_student', student_id=s.id) }}"
+                           onclick="return confirm('Are you sure?');">
+                            Decline
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No pending students.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ================================================= -->
+<!-- APPROVED STUDENTS -->
+<!-- ================================================= -->
+<h4 class="mt-4 mb-2 fw-semibold">Approved Students</h4>
+
+<div class="card p-3 shadow-sm mb-4">
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Name</th>
+                    <th>PIN</th>
+                    <th>Email</th>
+                    <th>Approved On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in approved_students %}
+                <tr>
+                    <td>{{ s.name }}</td>
+                    <td>{{ s.pin }}</td>
+                    <td>{{ s.email }}</td>
+                    <td>{{ s.created_at.strftime('%d %b %Y %I:%M %p') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">No approved students yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<!-- ================================================= -->
+<!-- COMPLAINTS ASSIGNED TO HOD -->
+<!-- ================================================= -->
+<h4 class="mt-4 mb-2 fw-semibold">Complaints Assigned to HOD</h4>
+
+<div class="card p-3 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Student</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for c in complaints %}
+                <tr>
+                    <td>{{ c.title }}</td>
+
+                    <td>{{ c.category.replace('_',' ') | title }}</td>
+
+                    <td>
+                        {{ c.student.name }} <br>
+                        <small class="text-muted">PIN: {{ c.student.pin }}</small>
+                    </td>
+
+                    <td>
+                        {% if c.status == "Pending" %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% elif c.status == "In Progress" %}
+                            <span class="badge bg-info text-dark">In Progress</span>
+                        {% elif c.status == "Resolved" %}
+                            <span class="badge bg-success">Resolved</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ c.created_at.strftime('%d %b %Y %I:%M %p') }}</td>
+
+                    <td class="d-flex gap-2">
+
+                        <!-- View Complaint -->
+                        <a href="{{ url_for('student.complaint_view', cid=c.id) }}"
+                           class="btn btn-sm btn-outline-primary">
+                           View
+                        </a>
+
+                        <!-- Respond OR Disabled -->
+                        {% if c.status == "Resolved" %}
+                        <button class="btn btn-sm btn-secondary" disabled>Completed</button>
+
+                        {% elif c.status == "In Progress" %}
+                        <a href="{{ url_for('hod.resolve_complaint', complaint_id=c.id) }}"
+                           class="btn btn-sm btn-warning text-dark">
+                           Resolve
+                        </a>
+
+                        {% else %}
+                        <a href="{{ url_for('hod.respond', complaint_id=c.id) }}"
+                           class="btn btn-sm btn-primary">
+                           Respond
+                        </a>
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">
+                        No complaints assigned to your department.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+{% endblock %}

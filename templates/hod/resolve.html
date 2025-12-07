@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-center mt-4">
+  <div class="card shadow p-4 w-100" style="max-width:750px;">
+
+    <h3 class="text-success mb-3">
+      Mark Complaint #{{ complaint.id }} as Resolved
+    </h3>
+
+    <p><b>Complaint Title:</b> {{ complaint.title }}</p>
+    <p><b>Status:</b> {{ complaint.status }}</p>
+    <hr>
+
+    <!-- ========================= -->
+    <!-- HOD RESPONSE BLOCK -->
+    <!-- ========================= -->
+    <h5 class="fw-bold">Your Previous Response</h5>
+    <div class="alert alert-info" style="white-space: pre-line;">
+      <b>{{ complaint.response_by }}:</b><br>
+      {{ complaint.response }}
+    </div>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- FINAL PROOF UPLOAD -->
+    <!-- ========================= -->
+    <h4 class="text-danger fw-bold">Upload Final Proof</h4>
+
+    <form method="POST" enctype="multipart/form-data">
+
+      <label class="fw-semibold">FINAL Attachments</label>
+      <input type="file"
+             name="final_files"
+             class="form-control mb-3"
+             multiple
+             onchange="prefixFiles(event,'RESOLVED_')">
+
+      <button class="btn btn-success w-100 fw-semibold">
+        ✔ Mark as Resolved
+      </button>
+
+    </form>
+
+  </div>
+</div>
+
+<script>
+function prefixFiles(e, prefix) {
+    const dt = new DataTransfer();
+    for (let f of e.target.files) {
+        dt.items.add(new File([f], prefix + f.name, {type: f.type}));
+    }
+    e.target.files = dt.files;
+}
+</script>
+
+{% endblock %}

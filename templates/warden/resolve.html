@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-center mt-4">
+  <div class="card shadow p-4 w-100" style="max-width:750px; border-radius:14px;">
+
+    <!-- HEADER -->
+    <h3 class="text-danger fw-bold">
+      Resolve Complaint #{{ complaint.id }} — {{ complaint.title }}
+    </h3>
+
+    <!-- STATUS -->
+    <p class="mb-1">
+      <b>Status:</b>
+      {% if complaint.status == "Resolved" %}
+        <span class="badge bg-success">Resolved</span>
+      {% else %}
+        <span class="badge bg-info text-dark">In Progress</span>
+      {% endif %}
+    </p>
+
+    <hr>
+
+    <!-- ALREADY RESOLVED -->
+    {% if complaint.status == "Resolved" %}
+      <div class="alert alert-success">
+        This complaint has already been resolved.  
+        No further actions can be taken.
+      </div>
+    {% else %}
+
+      <!-- PREVIOUS RESPONSE -->
+      <h5 class="fw-semibold">HOD / Warden Response</h5>
+      <div class="alert alert-info">
+        <b>{{ complaint.response_by }}:</b> <br>
+        {{ complaint.response.replace("\n", "<br>")|safe }}
+      </div>
+
+      <hr>
+
+      <!-- FINAL PROOF UPLOAD -->
+      <h4 class="text-primary fw-semibold mb-3">Upload Final Proof</h4>
+
+      <form method="POST" enctype="multipart/form-data">
+
+        <label class="fw-semibold">Upload FINAL Files</label>
+        <input type="file"
+               name="final_files"
+               class="form-control mb-3"
+               multiple
+               onchange="prefixFiles(event,'RESOLVED_')">
+
+        <button class="btn btn-danger w-100 fw-semibold">
+          ✔ Mark as Resolved
+        </button>
+
+      </form>
+
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+function prefixFiles(e, prefix) {
+    const dt = new DataTransfer();
+    for (let f of e.target.files) {
+        dt.items.add(new File([f], prefix + f.name, { type: f.type }));
+    }
+    e.target.files = dt.files;
+}
+</script>
+
+{% endblock %}
